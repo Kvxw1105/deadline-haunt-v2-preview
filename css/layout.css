@@ -1,0 +1,635 @@
+/* layout.css — Structural layout for Deadline Haunt 2.0 */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 48px;
+}
+
+/* ── Root app container ───────────────────────────────────────────── */
+#app {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+/* ── Visual strip (top atmosphere area) ──────────────────────────── */
+.visual-strip {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Seal badge row (top-left of strip) ──────────────────────────── */
+.seal-row {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ── Ghost element ────────────────────────────────────────────────── */
+.ghost-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ── Main content card ────────────────────────────────────────────── */
+.content-card {
+  background: var(--bg-surface);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 24px 28px 32px;
+  border-top: 1px solid var(--border-subtle);
+  /* Layered elevation: close dark shadow + wide soft shadow + 1px inset top highlight */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(239, 230, 210, 0.07);
+}
+
+/* ── App title area ───────────────────────────────────────────────── */
+.app-header {
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.app-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+  letter-spacing: 0.01em;
+}
+
+.app-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Setup section ────────────────────────────────────────────────── */
+#setup {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#setup h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+/* ── Form labels ──────────────────────────────────────────────────── */
+label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+label:first-of-type {
+  margin-top: 0;
+}
+
+/* ── Inputs ───────────────────────────────────────────────────────── */
+input[type="text"],
+input[type="datetime-local"],
+input[type="number"] {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 16px;          /* required: no browser zoom on mobile */
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-height: 44px;         /* touch target */
+  /* Subtle inset shadow for depth */
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.40);
+}
+
+input[type="text"]:focus,
+input[type="datetime-local"]:focus,
+input[type="number"]:focus {
+  border-color: var(--accent-lamp);
+  box-shadow: 0 0 0 var(--focus-width) var(--accent-lamp);
+}
+
+/* colour-scheme for datetime-local dark mode */
+input[type="datetime-local"] {
+  color-scheme: dark;
+}
+
+/* ── Step rows ────────────────────────────────────────────────────── */
+#step-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.step-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.step-row .step-num {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  min-width: 20px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.step-row input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.step-row input[type="number"] {
+  width: 80px;
+  flex-shrink: 0;
+  min-width: 0;
+  text-align: right;
+}
+
+.step-row .est-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.step-row .remove-step-btn {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Step management buttons ──────────────────────────────────────── */
+#add-step-btn {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 0.15s, background 0.15s;
+  outline: none;
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 var(--focus-width) var(--accent-lamp);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  /* Lamp-gold gradient: lighter at top, token color at bottom */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent-lamp) 85%, #EFE6D2 15%) 0%,
+    var(--accent-lamp) 100%
+  );
+  color: var(--bg-canvas);
+  width: 100%;
+  margin-top: 20px;
+  font-size: 1.0625rem;
+  /* Bottom edge darker for lift illusion */
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.30),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.15s, box-shadow 0.12s, transform 0.12s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  font-weight: 400;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: rgba(239, 230, 210, 0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding: 6px 10px;
+  min-height: 44px;
+}
+
+.btn-danger-link {
+  background: transparent;
+  color: var(--accent-danger);
+  font-size: 0.8125rem;
+  padding: 4px 8px;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+/* ── Error / notice areas ─────────────────────────────────────────── */
+.error-area {
+  font-size: 0.875rem;
+  color: var(--accent-danger);
+  margin-top: 10px;
+  min-height: 1.25em;
+  /* hidden via JS, not display:none so layout is stable */
+}
+
+.error-area:empty {
+  display: none;
+}
+
+.notice-area {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: rgba(239, 230, 210, 0.04);
+}
+
+/* ── Section visibility — exactly one primary section at a time ───── */
+#setup[hidden],
+#tracker[hidden] {
+  display: none;
+}
+
+/* ── Tracker section ──────────────────────────────────────────────── */
+#tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tracker-task-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+  word-break: break-word;
+}
+
+/* ── Countdown ────────────────────────────────────────────────────── */
+#countdown {
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(36px, 9vw, 72px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* ── Risk line ────────────────────────────────────────────────────── */
+#risk-line {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin: 0 0 20px;
+  min-height: 1.4em;
+  line-height: 1.4;
+}
+
+#risk-line .risk-label {
+  font-size: 0.75rem;
+  color: var(--accent-lamp);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#risk-line .deficit {
+  color: var(--accent-danger);
+  font-weight: 600;
+}
+
+/* ── Next-step hint ───────────────────────────────────────────────── */
+#next-step-hint {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent-lamp);
+  background: rgba(217, 180, 122, 0.06);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+#next-step-hint:empty,
+#next-step-hint[data-hidden="true"] {
+  display: none;
+}
+
+/* ── Steps list ───────────────────────────────────────────────────── */
+#steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 44px;
+}
+
+.step-item:last-child {
+  border-bottom: none;
+}
+
+.step-item .step-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  /* custom checkbox styling via accent-color */
+  accent-color: var(--accent-lamp);
+  cursor: pointer;
+}
+
+.step-item .step-text {
+  flex: 1;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.step-item.is-completed .step-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.step-item.is-scoped-out .step-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.step-item .step-est {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.step-item .step-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.step-item .step-actions button {
+  font-size: 0.75rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+}
+
+/* ── Completion record ────────────────────────────────────────────── */
+#completion-record {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: rgba(239, 230, 210, 0.04);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(239, 230, 210, 0.06);
+}
+
+#completion-record[hidden] {
+  display: none;
+}
+
+#completion-record .record-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  color: var(--accent-purified);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+#completion-record .record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+#completion-record .record-label {
+  color: var(--text-muted);
+}
+
+#completion-record .record-value {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+#completion-record .on-time {
+  color: var(--accent-lamp);
+  font-weight: 600;
+}
+
+#completion-record .overdue {
+  color: var(--accent-danger);
+  font-weight: 600;
+}
+
+/* ── Banner area ──────────────────────────────────────────────────── */
+#banner-area {
+  margin-top: 16px;
+  min-height: 0;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  color: var(--accent-purified);
+}
+
+#banner-area:empty {
+  display: none;
+}
+
+/* ── Controls bar (bottom) ────────────────────────────────────────── */
+.controls-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.controls-bar .spacer {
+  flex: 1;
+}
+
+/* ── Deadline extension warning ───────────────────────────────────── */
+.deadline-change-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.deadline-change-row input[type="datetime-local"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+.extension-warning {
+  font-size: 0.8125rem;
+  color: var(--accent-danger);
+  margin-top: 4px;
+}
+
+/* ── Live announcer (screen readers only) ─────────────────────────── */
+#live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Mobile overrides (375px breakpoint) ──────────────────────────── */
+@media (max-width: 480px) {
+  body {
+    padding: 12px 14px 36px;
+  }
+
+  .content-card {
+    padding: 16px 14px 24px;
+  }
+
+  .visual-strip {
+    height: 96px;        /* ≤96px on mobile as per spec */
+  }
+
+  .step-row input[type="number"] {
+    width: 64px;
+  }
+
+  .controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controls-bar .spacer {
+    display: none;
+  }
+}
+
+/* ── Wider layouts ────────────────────────────────────────────────── */
+@media (min-width: 721px) {
+  body {
+    padding: 40px 24px 64px;
+  }
+}
+
+/* ── prefers-reduced-motion guards for layout animations ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary {
+    transition: none !important;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: none;
+  }
+}

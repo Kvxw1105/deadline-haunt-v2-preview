@@ -1,0 +1,27 @@
+/* tokens.css — Design tokens for Deadline Haunt 2.0 */
+/* Source of truth: .kiro/specs/deadline-exorcist-v2/design.md */
+
+:root {
+  /* ── Colour palette ──────────────────────────────────────────────── */
+  --bg-canvas:       #14110F;
+  --bg-surface:      #211C18;
+  --text-primary:    #EFE6D2;
+  --text-muted:      #ADA18F;
+  --accent-lamp:     #D9B47A;
+  --accent-ghost:    #B9C7B7;
+  --accent-danger:   #DF8875;
+  --accent-purified: #F4CB8B;
+  --border-subtle:   rgba(239, 230, 210, 0.12);
+
+  /* ── Shape ───────────────────────────────────────────────────────── */
+  --radius:          10px;
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  --focus-width:     2px;
+
+  /* ── Atmosphere intensity (set by JS, 0–1) ───────────────────────── */
+  --haunt-intensity: 0;
+
+  /* ── Texture opacity (fixed, never animated) ─────────────────────── */
+  --texture-opacity: 0.04;
+}

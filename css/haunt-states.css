@@ -1,0 +1,411 @@
+/* haunt-states.css — Phase/band-driven visuals for Deadline Haunt 2.0 */
+/* All animation uses transform and opacity only. */
+
+/* ── Scene composition layers (all aria-hidden, pointer-events none) ─ */
+
+/* Moon disc: upper-right corner with a soft halo */
+.scene-moon {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 42%,
+    #E8E4D8 0%,
+    #C8C0A8 55%,
+    transparent 100%);
+  box-shadow:
+    0 0 0  6px rgba(220, 212, 190, 0.08),
+    0 0 0 14px rgba(220, 212, 190, 0.04),
+    0 0 24px 8px rgba(220, 212, 190, 0.06);
+  pointer-events: none;
+  opacity: 0.70;
+  z-index: 1;
+}
+
+/* Horizon silhouette: a thin desk/rooftop line at the bottom of the strip */
+.scene-horizon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  /* Irregular silhouette using clip-path: flat line with two small protrusions */
+  background: color-mix(in srgb, var(--bg-surface) 60%, transparent 40%);
+  clip-path: polygon(
+    0% 100%,
+    0% 55%,
+    8%  55%,
+    8%  38%,   /* left bump */
+    14% 38%,
+    14% 55%,
+    30% 55%,
+    30% 48%,   /* center bump */
+    38% 48%,
+    38% 55%,
+    100% 55%,
+    100% 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Mist layers: horizontal soft radial-gradient ellipses, slow sideways drift */
+.scene-mist {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.scene-mist-1 {
+  bottom: 8px;
+  height: 36px;
+  background: radial-gradient(ellipse 60% 100% at 50% 50%,
+    rgba(185, 199, 183, 0.18) 0%,
+    transparent 70%);
+  animation: mist-drift-1 28s ease-in-out infinite alternate;
+  z-index: 3;
+}
+
+.scene-mist-2 {
+  bottom: 20px;
+  height: 28px;
+  background: radial-gradient(ellipse 50% 100% at 50% 50%,
+    rgba(185, 199, 183, 0.10) 0%,
+    transparent 70%);
+  animation: mist-drift-2 44s ease-in-out infinite alternate;
+  z-index: 3;
+}
+
+@keyframes mist-drift-1 {
+  from { transform: translateX(-8%); }
+  to   { transform: translateX( 8%); }
+}
+
+@keyframes mist-drift-2 {
+  from { transform: translateX( 6%); }
+  to   { transform: translateX(-6%); }
+}
+
+/* ── Atmosphere layers (all aria-hidden) ──────────────────────────── */
+
+/* Lamp glow: radial light pool anchored low-center with visible falloff */
+.lamp-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 65% at 50% 108%,
+    rgba(217, 180, 122, 0.70) 0%,
+    rgba(217, 180, 122, 0.30) 30%,
+    rgba(217, 180, 122, 0.08) 55%,
+    transparent 75%);
+  opacity: var(--lamp-opacity, 0.32);
+  pointer-events: none;
+  z-index: 4;
+  /* opacity is a CSS var driven by JS; no animation here */
+}
+
+/* Purified halo — separate layer, hidden unless purified */
+.purified-halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 60% at 50% 50%,
+    var(--accent-purified) 0%,
+    transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+  z-index: 4;
+}
+
+#app[data-phase="purified"] .purified-halo {
+  opacity: 0.38;
+}
+
+/* Ghost element (SVG) */
+.ghost-el {
+  width: 72px;
+  height: 86px;
+  display: block;
+  /* scale and opacity driven by CSS vars set from JS */
+  transform: scale(var(--ghost-scale, 0.45));
+  opacity: var(--ghost-opacity, 0.25);
+  transition: transform 450ms ease, opacity 450ms ease;
+  will-change: transform, opacity;
+}
+
+/* Ghost layer: sits above erosion layers */
+.ghost-layer {
+  z-index: 7;
+}
+
+/* Ghost hidden in terminal states */
+#app[data-phase="purified"] .ghost-el,
+#app[data-status="scope-cleared"] .ghost-el {
+  transform: scale(0) !important;
+  opacity: 0 !important;
+}
+
+/* Ghost float animation — plays normally (overridden by reduced-motion below) */
+@keyframes ghost-float {
+  0%, 100% { transform: scale(var(--ghost-scale, 0.45)) translateY(0); }
+  50%       { transform: scale(var(--ghost-scale, 0.45)) translateY(-8px); }
+}
+
+/* Only float when active (not in terminal states) */
+#app[data-status="active"] .ghost-el {
+  animation: ghost-float 3.5s ease-in-out infinite;
+}
+
+/* Vignette overlay */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 100% 100% at 50% 50%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.9) 100%);
+  opacity: var(--vignette-opacity, 0);
+  pointer-events: none;
+  transition: opacity 600ms ease;
+  z-index: 8;
+}
+
+/* ── Erosion layers (0–3, controlled by data-visual-band) ─────────── */
+
+.erosion-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  z-index: 6;
+  /* Each layer is a subtle texture using a repeating gradient pattern */
+}
+
+/* Band 0: no erosion */
+.erosion-0 {
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(239, 230, 210, 0.015) 0px,
+    rgba(239, 230, 210, 0.015) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+/* Band 1: light cracking */
+.erosion-1 {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(239, 230, 210, 0.025) 0px,
+    rgba(239, 230, 210, 0.025) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+/* Band 2: medium decay */
+.erosion-2 {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(223, 136, 117, 0.04) 0px,
+      rgba(223, 136, 117, 0.04) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(239, 230, 210, 0.03) 0px,
+      rgba(239, 230, 210, 0.03) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+}
+
+/* Band 3: heavy distress */
+.erosion-3 {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(223, 136, 117, 0.07) 0px,
+      rgba(223, 136, 117, 0.07) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(223, 136, 117, 0.07) 0px,
+      rgba(223, 136, 117, 0.07) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Show the erosion layer matching the current band */
+#app[data-visual-band="0"] .erosion-0 { opacity: var(--texture-opacity, 0.04); }
+#app[data-visual-band="1"] .erosion-0,
+#app[data-visual-band="1"] .erosion-1 { opacity: var(--texture-opacity, 0.04); }
+#app[data-visual-band="2"] .erosion-0,
+#app[data-visual-band="2"] .erosion-1,
+#app[data-visual-band="2"] .erosion-2 { opacity: var(--texture-opacity, 0.04); }
+#app[data-visual-band="3"] .erosion-0,
+#app[data-visual-band="3"] .erosion-1,
+#app[data-visual-band="3"] .erosion-2,
+#app[data-visual-band="3"] .erosion-3 { opacity: var(--texture-opacity, 0.04); }
+
+/* ── Seals ────────────────────────────────────────────────────────── */
+
+.seal-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-subtle);
+  background: rgba(239, 230, 210, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: transparent;
+  transition: background 400ms ease, border-color 400ms ease, opacity 400ms ease, box-shadow 400ms ease;
+  opacity: 0.4;
+  /* Unlit: inset shadow to feel recessed */
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.seal-badge.is-lit {
+  background: rgba(217, 180, 122, 0.25);
+  border-color: var(--accent-lamp);
+  color: var(--accent-lamp);
+  opacity: 1;
+  /* Lit: warm inner highlight + soft outer glow in accent */
+  box-shadow:
+    inset 0 1px 2px rgba(244, 203, 139, 0.45),
+    0 0 6px 2px rgba(217, 180, 122, 0.30),
+    0 0 12px 4px rgba(217, 180, 122, 0.12);
+}
+
+/* Seal row sits above ghost layer */
+.seal-row {
+  z-index: 9;
+}
+
+/* ── Rune layer ───────────────────────────────────────────────────── */
+
+/* Rune elements are created dynamically and injected into .rune-layer */
+.rune-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  /* z-index above content, below dialogs */
+  z-index: 100;
+  overflow: hidden;
+}
+
+.rune-el {
+  position: absolute;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--accent-lamp);
+  pointer-events: none;
+  /* animation applied via element.animate() in JS */
+  will-change: transform, opacity;
+}
+
+/* ── Phase-driven content card colour tints ───────────────────────── */
+
+#app[data-phase="haunted"] .content-card {
+  border-top-color: rgba(223, 136, 117, 0.3);
+}
+
+#app[data-phase="purified"] .content-card {
+  border-top-color: rgba(244, 203, 139, 0.4);
+}
+
+/* Countdown colour shifts per phase */
+#app[data-phase="possessed"] #countdown,
+#app[data-phase="haunted"] #countdown {
+  color: var(--accent-danger);
+}
+
+#app[data-phase="purified"] #countdown {
+  color: var(--accent-purified);
+}
+
+/* Risk line danger accent */
+#app[data-phase="haunted"] #risk-line {
+  color: var(--accent-danger);
+}
+
+#app[data-risk-mode="deadline-only"] .deadline-only-label {
+  display: inline;
+}
+.deadline-only-label {
+  display: none;
+}
+
+/* ── One-shot shake keyframe — decorative layer only ──────────────── */
+/* Applied by JS as a class on the decorative container, then removed after 180ms */
+
+@keyframes deco-shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-2px); }
+  40%  { transform: translateX(2px); }
+  60%  { transform: translateX(-1px); }
+  80%  { transform: translateX(1px); }
+  100% { transform: translateX(0); }
+}
+
+.deco-shake {
+  animation: deco-shake 180ms ease both;
+}
+
+/* ── Final ritual ─────────────────────────────────────────────────── */
+/* Applied briefly on the visual strip */
+
+@keyframes ritual-pulse {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.final-ritual-active {
+  animation: ritual-pulse 1400ms ease both;
+}
+
+/* ── prefers-reduced-motion ───────────────────────────────────────── */
+/* Disables: float, shake, flight, mist drift. Static seal changes are allowed. */
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-el {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .deco-shake {
+    animation: none !important;
+  }
+
+  .rune-el {
+    display: none !important;
+  }
+
+  .final-ritual-active {
+    animation: none !important;
+  }
+
+  .lamp-glow,
+  .vignette,
+  .seal-badge,
+  .erosion-layer,
+  .purified-halo {
+    transition: none !important;
+  }
+
+  .scene-mist {
+    animation: none !important;
+  }
+}

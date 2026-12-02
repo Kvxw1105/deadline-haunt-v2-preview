@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadline Haunt — The Deadline Exorcist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/haunt-states.css">
+</head>
+<body>
+
+  <!--
+    Root element: carries data-status / data-phase / data-visual-band / data-risk-mode.
+    CSS vars --haunt-intensity, --lamp-opacity, --ghost-scale, --ghost-opacity
+    are set directly on this element by scene.js.
+  -->
+  <main id="app"
+        data-status=""
+        data-phase=""
+        data-visual-band="0"
+        data-risk-mode="">
+
+    <!-- ── Atmosphere / decorative layers (all aria-hidden) ───────────── -->
+
+    <!-- Visual strip: lamp glow, ghost, erosion, seals, vignette -->
+    <div class="visual-strip" aria-hidden="true">
+
+      <!-- Scene: moon disc upper-right -->
+      <div class="scene-moon"></div>
+
+      <!-- Scene: low horizon silhouette -->
+      <div class="scene-horizon"></div>
+
+      <!-- Scene: mist layers (slow sideways drift) -->
+      <div class="scene-mist scene-mist-1"></div>
+      <div class="scene-mist scene-mist-2"></div>
+
+      <!-- Lamp glow (reworked as anchored light pool) -->
+      <div class="lamp-glow"></div>
+
+      <!-- Purified halo -->
+      <div class="purified-halo"></div>
+
+      <!-- Erosion layers 0–3 (shown per data-visual-band) -->
+      <div class="erosion-layer erosion-0"></div>
+      <div class="erosion-layer erosion-1"></div>
+      <div class="erosion-layer erosion-2"></div>
+      <div class="erosion-layer erosion-3"></div>
+
+      <!-- Vignette -->
+      <div class="vignette"></div>
+
+      <!-- Ghost (inline SVG, aria-hidden via parent strip) -->
+      <div class="ghost-layer">
+        <svg class="ghost-el"
+             viewBox="0 0 80 96"
+             xmlns="http://www.w3.org/2000/svg"
+             focusable="false">
+          <defs>
+            <!-- Body gradient: lighter ghost tint at top, deeper at bottom -->
+            <linearGradient id="ghost-body-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#D6E4D4" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#8FA890" stop-opacity="0.80"/>
+            </linearGradient>
+            <!-- Rim light on the left edge -->
+            <linearGradient id="ghost-rim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="#E8F0E6" stop-opacity="0.60"/>
+              <stop offset="18%"  stop-color="#E8F0E6" stop-opacity="0.00"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Dome body + wavy hem as a single filled path -->
+          <!-- Dome: rounded arc top. Hem: five shallow scallops along the bottom. -->
+          <path d="
+            M 40,4
+            C 14,4 6,22 6,46
+            L 6,76
+            Q 10,68 14,76
+            Q 18,84 22,76
+            Q 26,68 30,76
+            Q 34,84 38,76
+            Q 42,68 46,76
+            Q 50,84 54,76
+            Q 58,68 62,76
+            Q 66,84 70,76
+            L 74,76
+            L 74,46
+            C 74,22 66,4 40,4
+            Z
+          " fill="url(#ghost-body-grad)"/>
+
+          <!-- Rim-light overlay on left edge -->
+          <path d="
+            M 40,4
+            C 14,4 6,22 6,46
+            L 6,76
+            Q 10,68 14,76
+            Q 18,84 22,76
+            Q 26,68 30,76
+            Q 34,84 38,76
+            Q 42,68 46,76
+            Q 50,84 54,76
+            Q 58,68 62,76
+            Q 66,84 70,76
+            L 74,76
+            L 74,46
+            C 74,22 66,4 40,4
+            Z
+          " fill="url(#ghost-rim)"/>
+
+          <!-- Left eye -->
+          <ellipse cx="29" cy="42" rx="6" ry="7" fill="#2A2420" opacity="0.85"/>
+          <!-- Right eye -->
+          <ellipse cx="51" cy="42" rx="6" ry="7" fill="#2A2420" opacity="0.85"/>
+
+          <!-- Small open mouth -->
+          <ellipse cx="40" cy="58" rx="5" ry="4" fill="#2A2420" opacity="0.70"/>
+        </svg>
+      </div>
+
+      <!-- Seal row: badge elements are created/removed dynamically by scene.js -->
+      <div class="seal-row"></div>
+
+    </div><!-- /.visual-strip -->
+
+    <!-- Rune flight container (dynamic rune elements injected here by scene.js) -->
+    <div class="rune-layer" aria-hidden="true"></div>
+
+    <!-- ── Main content card ─────────────────────────────────────────── -->
+    <div class="content-card">
+
+      <!-- App header -->
+      <header class="app-header">
+        <h1 class="app-title">Deadline Haunt</h1>
+        <p class="app-subtitle">The Deadline Exorcist</p>
+      </header>
+
+      <!-- Storage error notice (shown on corrupt / schema-mismatch load) -->
+      <div id="storage-notice"
+           class="notice-area"
+           role="alert"
+           hidden></div>
+
+      <!-- ── Setup section ─────────────────────────────────────────── -->
+      <section id="setup" aria-label="New task setup">
+        <h2>Set your deadline</h2>
+
+        <label for="task-title-input">Task title</label>
+        <input id="task-title-input"
+               type="text"
+               placeholder="e.g. Ship the Kiroween demo"
+               maxlength="120"
+               autocomplete="off"
+               spellcheck="true">
+
+        <label for="deadline-input">Deadline</label>
+        <input id="deadline-input"
+               type="datetime-local"
+               aria-describedby="deadline-hint">
+        <p id="deadline-hint" class="app-subtitle" style="font-size:0.8rem;margin:4px 0 0;">
+          When must this task be done?
+        </p>
+
+        <!-- Dynamic step rows (1–10) -->
+        <fieldset style="border:none;padding:0;margin:16px 0 0;">
+          <legend style="font-size:0.875rem;color:var(--text-muted);padding:0;margin-bottom:8px;">
+            Steps <span style="font-weight:400;">(add up to 10; estimates are optional)</span>
+          </legend>
+          <div id="step-rows" role="list" aria-label="Task steps"></div>
+        </fieldset>
+
+        <button id="add-step-btn"
+                type="button"
+                class="btn-secondary btn-ghost"
+                aria-label="Add another step"
+                style="margin-top:8px;">
+          + Add step
+        </button>
+
+        <!-- Inline error area -->
+        <p id="setup-error"
+           class="error-area"
+           role="alert"
+           aria-live="assertive"
+           hidden></p>
+
+        <button id="start-btn"
+                type="button"
+                class="btn-primary">
+          Start tracking 🎃
+        </button>
+      </section><!-- /#setup -->
+
+      <!-- ── Tracker section ───────────────────────────────────────── -->
+      <section id="tracker" aria-label="Task progress" hidden>
+
+        <!-- Task title -->
+        <h2 id="tracker-task-title" class="tracker-task-title"></h2>
+
+        <!-- Countdown -->
+        <div id="countdown"
+             class="countdown"
+             aria-label="Time remaining">
+          --:--:--
+        </div>
+
+        <!-- Risk line: remaining time / remaining work / deficit or deadline-only label -->
+        <p id="risk-line" aria-label="Risk summary"></p>
+
+        <!-- Next-step hint -->
+        <div id="next-step-hint"
+             role="note"
+             aria-label="Next step"
+             data-hidden="true"></div>
+
+        <!-- Steps list -->
+        <ul id="steps-list"
+            aria-label="Task steps"
+            aria-live="off"></ul>
+
+        <!-- Deadline change row -->
+        <div class="deadline-change-row">
+          <label for="deadline-change-input"
+                 style="margin:0;white-space:nowrap;font-size:0.8125rem;">
+            Extend deadline:
+          </label>
+          <input id="deadline-change-input"
+                 type="datetime-local"
+                 aria-label="New deadline date and time"
+                 style="flex:1;">
+          <button id="deadline-change-btn"
+                  type="button"
+                  class="btn-secondary"
+                  style="white-space:nowrap;">
+            Change
+          </button>
+        </div>
+        <p class="extension-warning">
+          Only change the deadline if you have a real extension — it doesn't make the work any smaller.
+        </p>
+
+        <!-- Completion record (shown when purified) -->
+        <div id="completion-record" hidden aria-label="Completion record"></div>
+
+        <!-- Banner area -->
+        <div id="banner-area" aria-live="polite" role="status"></div>
+
+        <!-- Controls bar -->
+        <div class="controls-bar">
+          <button id="sound-toggle-btn"
+                  type="button"
+                  class="btn-secondary"
+                  aria-pressed="false"
+                  aria-label="Toggle sound">
+            🔇 Sound off
+          </button>
+
+          <button id="demo-toggle-btn"
+                  type="button"
+                  class="btn-secondary"
+                  aria-label="Enter demo mode">
+            🧪 Demo
+          </button>
+
+          <span class="spacer"></span>
+
+          <button id="start-over-btn"
+                  type="button"
+                  class="btn-secondary"
+                  aria-label="Start over — reset current task">
+            ↺ Start over
+          </button>
+        </div>
+
+      </section><!-- /#tracker -->
+
+    </div><!-- /.content-card -->
+
+    <!-- ── aria-live region for important state changes only ─────── -->
+    <!-- Polite: announces phase transitions, purification, overdue crossing. -->
+    <!-- Never announces per-second countdown ticks. -->
+    <div id="live-region"
+         aria-live="polite"
+         aria-atomic="true"
+         role="status"></div>
+
+  </main><!-- /#app -->
+
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>

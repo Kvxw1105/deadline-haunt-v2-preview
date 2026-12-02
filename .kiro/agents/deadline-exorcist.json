@@ -1,0 +1,39 @@
+{
+  "name": "deadline-exorcist",
+  "description": "Deadline Haunt 2.0 build agent: implements the deadline-exorcist-v2 spec; runs the Node test suite via hook when a turn stops.",
+  "prompt": null,
+  "mcpServers": {},
+  "tools": [
+    "*"
+  ],
+  "toolAliases": {},
+  "allowedTools": [],
+  "resources": [],
+  "toolsSettings": {},
+  "includeMcpJson": true,
+  "model": null,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "./**"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:a491e259057c3401142cdb4355e2c5f8503003bce444a444fe1ffe204c5d33bd",
+    "source": "sha256:d315a79e7823901871d8e47d826057244fc062439672c39474ec2efd9dad1eaf"
+  },
+  "hooks": {
+    "stop": [
+      {
+        "command": "node --test 2>&1 | tail -n 20",
+        "timeout_ms": 120000
+      }
+    ]
+  }
+}
